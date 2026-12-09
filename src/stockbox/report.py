@@ -324,9 +324,7 @@ def as_json(outcome: Outcome) -> str:
                 "soundness": run.count("soundness"),
                 "min_verdicts": run.shape.min_verdicts,
                 "floor_met": run.floor_met,
-                "subject_pattern": (
-                    run.shape.subject.pattern if run.shape.subject else None
-                ),
+                "subject_pattern": (run.shape.subject.pattern if run.shape.subject else None),
                 "min_exercised": run.shape.min_exercised,
                 "exercised": run.exercised,
                 "vacuous": run.vacuous,

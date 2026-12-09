@@ -145,8 +145,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install ruff
+      # The ruff this installs is the exact one pinned in pyproject.toml's dev
+      # extra, so `pip install -e ".[dev]"` on a laptop gets the formatter CI
+      # checks against. Unpinned, a ruff release that changes its style would
+      # turn main red with no commit to blame.
+      - run: pip install -e ".[dev]"
       - run: ruff check .
+      # logbook#60: `ruff check` and `ruff format --check` are different
+      # questions, and a repo that only asks the first produces a diff the
+      # moment anyone runs the project's own formatter.
+      - run: ruff format --check .
 
   dogfood:
     # The README quotes this. If the example or the tool changes, this is the

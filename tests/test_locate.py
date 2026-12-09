@@ -122,9 +122,7 @@ class TestPathPatterns:
         write(tmp_path, "a/b/c/Makefile")
         assert find((tmp_path,), ("Makefile",)).total == 1
 
-    def test_matching_is_against_the_end_of_the_path_not_relative_to_the_root(
-        self, tmp_path
-    ):
+    def test_matching_is_against_the_end_of_the_path_not_relative_to_the_root(self, tmp_path):
         # So slicing the roots differently cannot change what matches, which is
         # the property the dedup is after too.
         write(tmp_path, "proj/.github/workflows/ci.yml")

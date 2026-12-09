@@ -327,10 +327,15 @@ paste rather than a reconstruction.
 pip install -e ".[dev]"
 pytest -q
 pytest -q -rs -m box   # the few that read this machine's own files; none should skip
+ruff check .
+ruff format --check .  # CI runs this; `ruff format .` fixes what it reports
 ```
 
 Pass `-q` yourself; it is deliberately not in `pyproject.toml`, because two of them suppress the
 `N passed` line and a test run you cannot count is the sort of thing this tool exists to object to.
+
+The dev extra pins ruff to one exact version, because formatter output can change between releases
+and CI would otherwise disagree with your editor for reasons neither of you chose.
 
 ## What it does not do
 

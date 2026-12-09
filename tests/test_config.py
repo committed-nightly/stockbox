@@ -47,25 +47,33 @@ def test_defaults_are_the_conservative_ones():
     assert shape.bucket(2) == "broken"
 
 
-@pytest.mark.parametrize(
-    "body, fragment",
-    [
-        ("", "no [[shape]] tables"),
-        ('[[shape]]\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1', "no `name`"),
-        ('[[shape]]\nname="s"\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1', "roots must be"),
-        ('[[shape]]\nname="s"\nroots=[]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1', "declares no roots"),
-        ('[[shape]]\nname="s"\nroots=["rel"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1', "not an absolute path"),
-        ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=[]\ncommand=["a {path}"]\nmin_verdicts=1', "no `names`"),
-        ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=[]\nmin_verdicts=1', "no `command`"),
-        ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a","b"]\nmin_verdicts=1', "names no input"),
-        ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]', "no `min_verdicts`"),
-        ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=0', "floor of zero"),
-        ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=10\nsample=5', "can never be met"),
-        ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1\ntimeout=0', "positive number"),
-        ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1\nverdict=[0]\ndeclined=[0]', "both a"),
-        ("[[shape]]\nname=", "not valid TOML"),
-    ],
-)
+# One row per rejection: the body on the left, the words it must be rejected
+# with on the right. The rows run past the line length so they read down the
+# page as a table, which `ruff format` would undo by splitting each into four
+# lines. It is a module-level assignment because that is a statement, and
+# `fmt: off` is only honoured around statements -- put around the decorator, it
+# silently ran to the end of the file.
+# fmt: off
+REJECTIONS = [
+    ("", "no [[shape]] tables"),
+    ('[[shape]]\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1', "no `name`"),
+    ('[[shape]]\nname="s"\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1', "roots must be"),
+    ('[[shape]]\nname="s"\nroots=[]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1', "declares no roots"),
+    ('[[shape]]\nname="s"\nroots=["rel"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1', "not an absolute path"),
+    ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=[]\ncommand=["a {path}"]\nmin_verdicts=1', "no `names`"),
+    ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=[]\nmin_verdicts=1', "no `command`"),
+    ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a","b"]\nmin_verdicts=1', "names no input"),
+    ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]', "no `min_verdicts`"),
+    ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=0', "floor of zero"),
+    ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=10\nsample=5', "can never be met"),
+    ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1\ntimeout=0', "positive number"),
+    ('[[shape]]\nname="s"\nroots=["/etc"]\nnames=["x"]\ncommand=["a {path}"]\nmin_verdicts=1\nverdict=[0]\ndeclined=[0]', "both a"),
+    ("[[shape]]\nname=", "not valid TOML"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize("body, fragment", REJECTIONS)
 def test_rejects(body, fragment):
     with pytest.raises(ConfigError) as exc:
         parse(body)
@@ -94,9 +102,7 @@ min_verdicts = 1
         ('""', "is empty"),
     ],
 )
-def test_a_names_pattern_that_cannot_mean_what_it_looks_like_is_rejected(
-    pattern, fragment
-):
+def test_a_names_pattern_that_cannot_mean_what_it_looks_like_is_rejected(pattern, fragment):
     with pytest.raises(ConfigError) as exc:
         parse(NAMES_SHAPE % pattern)
     assert fragment in str(exc.value)

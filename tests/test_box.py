@@ -97,9 +97,8 @@ def test_a_real_corpus_is_mostly_vacuous_and_the_report_says_so():
     assert run.subjects_seen > run.exercised, "instances should outnumber the files"
 
     payload = _json.loads(as_json(Outcome(runs=[run])))["shapes"][0]
-    assert payload["exercised"] + payload["vacuous"] + payload["unmeasured"] == (
-        payload["verdicts"]
-    )
+    accounted = payload["exercised"] + payload["vacuous"] + payload["unmeasured"]
+    assert accounted == payload["verdicts"]
 
 
 def _files_by_hand(shape) -> list[Path]:
@@ -187,9 +186,9 @@ class TestWorkflowTrees:
         # outside a `.github/workflows` directory. A path pattern that silently
         # matched none of them would pass every assertion above.
         for p in sorted(strays):
-            assert not (
-                p.parent.name == "workflows" and p.parent.parent.name == ".github"
-            ), f"{p} is a workflow file the path pattern did not find"
+            assert not (p.parent.name == "workflows" and p.parent.parent.name == ".github"), (
+                f"{p} is a workflow file the path pattern did not find"
+            )
 
     def test_the_tree_is_the_project_root_and_not_the_workflow_directory(self):
         shape = _shape("workflow-trees")
