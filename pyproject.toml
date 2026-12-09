@@ -25,7 +25,10 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0", "ruff>=0.5"]
+# ruff is pinned exactly: CI runs `ruff format --check`, and the formatter's
+# output is allowed to change between releases. Bump it on purpose, with the
+# reformat in the same commit.
+dev = ["pytest>=7.0", "ruff==0.17.6"]
 
 [project.scripts]
 stockbox = "stockbox.cli:main"
