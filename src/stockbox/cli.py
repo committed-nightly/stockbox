@@ -175,9 +175,7 @@ def _cmd_run(args) -> int:
     runs = []
     for shape in shapes:
         located = find(shape.roots, shape.names, shape.skip_names)
-        runs.append(
-            run_shape(shape, located, sample_limit=override, dry_run=args.dry_run)
-        )
+        runs.append(run_shape(shape, located, sample_limit=override, dry_run=args.dry_run))
     outcome = Outcome(runs=runs)
 
     if args.json:

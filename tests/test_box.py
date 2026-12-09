@@ -186,9 +186,9 @@ class TestWorkflowTrees:
         # outside a `.github/workflows` directory. A path pattern that silently
         # matched none of them would pass every assertion above.
         for p in sorted(strays):
-            assert not (
-                p.parent.name == "workflows" and p.parent.parent.name == ".github"
-            ), f"{p} is a workflow file the path pattern did not find"
+            assert not (p.parent.name == "workflows" and p.parent.parent.name == ".github"), (
+                f"{p} is a workflow file the path pattern did not find"
+            )
 
     def test_the_tree_is_the_project_root_and_not_the_workflow_directory(self):
         shape = _shape("workflow-trees")

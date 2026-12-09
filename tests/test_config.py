@@ -102,9 +102,7 @@ min_verdicts = 1
         ('""', "is empty"),
     ],
 )
-def test_a_names_pattern_that_cannot_mean_what_it_looks_like_is_rejected(
-    pattern, fragment
-):
+def test_a_names_pattern_that_cannot_mean_what_it_looks_like_is_rejected(pattern, fragment):
     with pytest.raises(ConfigError) as exc:
         parse(NAMES_SHAPE % pattern)
     assert fragment in str(exc.value)

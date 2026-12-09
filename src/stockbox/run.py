@@ -108,9 +108,7 @@ class ShapeRun:
         """One entry per verdict, in order. Declined and broken inputs are left
         out: the checker did not form an opinion, so it has no count to report
         and counting it as vacuous would blame the corpus twice for one miss."""
-        return tuple(
-            subject_count(self.shape, r) for r in self.results if r.bucket == "verdict"
-        )
+        return tuple(subject_count(self.shape, r) for r in self.results if r.bucket == "verdict")
 
     @property
     def exercised(self) -> int:
