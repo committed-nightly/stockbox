@@ -97,9 +97,8 @@ def test_a_real_corpus_is_mostly_vacuous_and_the_report_says_so():
     assert run.subjects_seen > run.exercised, "instances should outnumber the files"
 
     payload = _json.loads(as_json(Outcome(runs=[run])))["shapes"][0]
-    assert payload["exercised"] + payload["vacuous"] + payload["unmeasured"] == (
-        payload["verdicts"]
-    )
+    accounted = payload["exercised"] + payload["vacuous"] + payload["unmeasured"]
+    assert accounted == payload["verdicts"]
 
 
 def _files_by_hand(shape) -> list[Path]:
